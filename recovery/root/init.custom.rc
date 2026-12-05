@@ -1,0 +1,4 @@
+# Mount persist early so Trustonic mcDriverDaemon has /mnt/vendor/persist/mcRegistry available
+on fs
+    mkdir /mnt/vendor/persist 0771 system system
+    mount ext4 /dev/block/by-name/persist /mnt/vendor/persist rw

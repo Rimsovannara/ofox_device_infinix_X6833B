@@ -1,0 +1,167 @@
+name: Build OrangeFox
+
+on:
+  push:
+    branches:
+      - fox_12.1
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "OrangeFox build type"
+        required: false
+        default: "Unofficial"
+        type: choice
+        options:
+          - Unofficial
+          - Beta
+          - Stable
+      variant:
+        description: "FOX_VARIANT tag"
+        required: false
+        default: "A13"
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build OrangeFox R12.0 (X6833B Android 13)
+    runs-on: ubuntu-22.04
+
+    env:
+      DEVICE_CODENAME: X6833B
+      DEVICE_PATH: device/infinix/X6833B
+      MANIFEST_DIR: /home/runner/fox_12.1
+      FOX_BUILD_TYPE: ${{ inputs.build_type || 'Unofficial' }}
+      FOX_VARIANT: ${{ inputs.variant || 'A13' }}
+      OF_MAINTAINER: Rimsovannara
+      ALLOW_MISSING_DEPENDENCIES: "true"
+
+    steps:
+      - name: Checkout device tree
+        uses: actions/checkout@v4
+
+      - name: Maximize free disk space
+        run: |
+          df -h
+          sudo rm -rf \
+            /usr/share/dotnet \
+            /usr/local/lib/android \
+            /opt/ghc \
+            /usr/local/share/boost \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/powershell \
+            /usr/share/swift || true
+          sudo docker image prune -af || true
+          sudo apt-get clean
+          df -h
+
+      - name: Configure swap space
+        run: |
+          SWAP_PATH="/mnt/swapfile"
+          if [ "$(df -BG --output=avail /mnt | tail -n 1 | tr -dc '0-9')" -lt 10 ]; then
+            SWAP_PATH="/swapfile"
+          fi
+          sudo fallocate -l 8G "$SWAP_PATH"
+          sudo chmod 600 "$SWAP_PATH"
+          sudo mkswap "$SWAP_PATH"
+          sudo swapon "$SWAP_PATH"
+          free -h
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+
+      - name: Install build dependencies and repo tool
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            aria2 bc bison build-essential ccache cpio curl flex \
+            g++-multilib gcc-multilib git git-lfs gnupg gperf imagemagick \
+            lib32ncurses5-dev lib32readline-dev lib32z1-dev libelf-dev \
+            liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev \
+            libxml2 libxml2-utils lzop patch pngcrush python-is-python3 python3 \
+            rsync schedtool squashfs-tools xsltproc zip zlib1g-dev zstd
+          sudo curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o /usr/local/bin/repo
+          sudo chmod a+x /usr/local/bin/repo
+          git lfs install
+          git config --global user.name "Rimsovannara"
+          git config --global user.email "128266138+Rimsovannara@users.noreply.github.com"
+          git config --global color.ui false
+
+      - name: Sync OrangeFox fox_12.1 sources
+        run: |
+          git clone --depth=1 https://gitlab.com/OrangeFox/sync.git "$HOME/orangefox_sync"
+          cd "$HOME/orangefox_sync"
+          ./orangefox_sync.sh --branch 12.1 --path "$MANIFEST_DIR"
+          if [ ! -d "$MANIFEST_DIR/external/gflags" ]; then
+            git clone --depth=1 https://android.googlesource.com/platform/external/gflags/ \
+              -b android-12.1.0_r4 "$MANIFEST_DIR/external/gflags"
+          fi
+          df -h
+
+      - name: Copy X6833B device tree into manifest
+        run: |
+          mkdir -p "$MANIFEST_DIR/$DEVICE_PATH"
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='out' \
+            --exclude='out_test' \
+            "${GITHUB_WORKSPACE}/" "$MANIFEST_DIR/$DEVICE_PATH/"
+          ls -la "$MANIFEST_DIR/$DEVICE_PATH"
+
+      - name: Build OrangeFox vendor_boot image
+        shell: bash
+        run: |
+          cd "$MANIFEST_DIR"
+          set +e
+          source build/envsetup.sh
+          set -e
+          export ALLOW_MISSING_DEPENDENCIES=true
+          export FOX_BUILD_TYPE="${FOX_BUILD_TYPE}"
+          export FOX_VARIANT="${FOX_VARIANT}"
+          export OF_MAINTAINER="${OF_MAINTAINER}"
+          export LC_ALL="C"
+          lunch twrp_${DEVICE_CODENAME}-eng
+          mka -j"$(nproc --all)" adbd vendorbootimage
+
+      - name: Collect and verify build outputs
+        shell: bash
+        run: |
+          OUT_DIR="$MANIFEST_DIR/out/target/product/$DEVICE_CODENAME"
+          STAGE_DIR="${GITHUB_WORKSPACE}/artifacts"
+          mkdir -p "$STAGE_DIR"
+          ls -lh "$OUT_DIR" | grep -iE 'OrangeFox|vendor_boot|recovery' || true
+          shopt -s nullglob
+          for f in "$OUT_DIR"/OrangeFox-*.img "$OUT_DIR"/OrangeFox-*.zip "$OUT_DIR"/vendor_boot.img; do
+            cp -v "$f" "$STAGE_DIR/"
+          done
+          ls -lh "$STAGE_DIR"
+          sha256sum "$STAGE_DIR"/* | tee "$STAGE_DIR/SHA256SUMS.txt"
+          python3 - "$STAGE_DIR/vendor_boot.img" <<'PY'
+          import struct, sys, os
+          p = sys.argv[1]
+          if not os.path.exists(p):
+              sys.exit(0)
+          d = open(p, "rb").read()
+          magic, ver, pgsz, kaddr, raddr, rsz = struct.unpack_from("<8s5I", d, 0)
+          print(f"vendor_boot.img: size={len(d)} magic={magic!r} ver={ver} page={pgsz} ramdisk_size={rsz} ({rsz/1048576:.2f} MiB)")
+          boot_ramdisk_est = 1875613
+          total = rsz + boot_ramdisk_est + 0x400
+          print(f"LK_RAMDISK_SIZE check: {total} / {0x4000000} ({total/1048576:.2f} / 64.00 MiB)")
+          assert magic == b"VNDRBOOT", f"Bad magic: {magic!r}"
+          assert total < 0x4000000, f"Ramdisk exceeds 64 MiB LK limit! ({total} bytes)"
+          PY
+
+      - name: Upload OrangeFox build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrangeFox-${{ env.DEVICE_CODENAME }}-${{ env.FOX_VARIANT }}-${{ github.run_number }}
+          path: artifacts/
+          retention-days: 30
+          if-no-files-found: error

@@ -1,0 +1,26 @@
+# Android fstab file for OrangeFox Recovery - Infinix Note 30 (X6833B) Android 13
+
+#<src>                      <mnt_point>  <type>  <mnt_flags and options>                                                                                     <fs_mgr_flags>
+# Logical partitions (erofs for stock XOS 13, ext4 fallback for custom ROMs / GSIs)
+system                      /system      erofs   ro                                                                                                          wait,slotselect,logical
+system                      /system      ext4    ro                                                                                                          wait,slotselect,logical
+vendor                      /vendor      erofs   ro                                                                                                          wait,slotselect,logical
+vendor                      /vendor      ext4    ro                                                                                                          wait,slotselect,logical
+product                     /product     erofs   ro                                                                                                          wait,slotselect,logical
+product                     /product     ext4    ro                                                                                                          wait,slotselect,logical
+system_ext                  /system_ext  erofs   ro                                                                                                          wait,slotselect,logical
+system_ext                  /system_ext  ext4    ro                                                                                                          wait,slotselect,logical
+vendor_dlkm                 /vendor_dlkm ext4    ro                                                                                                          wait,slotselect,logical
+vendor_dlkm                 /vendor_dlkm erofs   ro                                                                                                          wait,slotselect,logical
+odm_dlkm                    /odm_dlkm    ext4    ro                                                                                                          wait,slotselect,logical
+odm_dlkm                    /odm_dlkm    erofs   ro                                                                                                          wait,slotselect,logical
+
+# Metadata & Userdata (Android 13 FBEv2 + inlinecrypt + metadata encryption)
+/dev/block/by-name/metadata /metadata    ext4    noatime,nosuid,nodev,discard                                                                                wait,check,formattable
+/dev/block/by-name/userdata /data        f2fs    noatime,nosuid,nodev,discard,noflush_merge,fsync_mode=nobarrier,reserve_root=134217,resgid=1065,inlinecrypt wait,check,formattable,fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized,keydirectory=/metadata/vold/metadata_encryption
+
+# Required by update_engine to resolve bootdevice path
+/dev/block/by-name/misc     /misc        emmc    defaults                                                                                                    defaults
+
+# Use tranfs as /cache
+/dev/block/by-name/tranfs   /cache       ext4    noatime,nosuid,nodev,discard                                                                                wait,check,formattable
