@@ -2,6 +2,11 @@
 
 Standalone OrangeFox Recovery (`fox_12.1` / R12.0) device tree for the **Infinix Note 30 (`X6833B`, MediaTek MT6789 / Helio G99)** targeting **Android 13 / XOS 13.0.0** (`X6833B-H894DEFGHI-T-GL-230113V299` / vendor `230113V298`, GKI kernel `5.10.136`).
 
+## Prebuilt Download (Tested on Android 13)
+
+Download the verified working `vendor_boot.img` directly from [GitHub Releases](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/latest):
+- Direct link (`v1.0-A13-230113V298`): [`vendor_boot.img`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/download/v1.0-A13-230113V298/vendor_boot.img) (`64 MiB`, SHA-256 `5f3a7c63038c351378d0bd4c3c4f3cd50be8587bc9aaf2179f0a76d6b11b4ecb`)
+
 ## Device Specifications
 
 | Component | Verified Value (`230113V298` / XOS 13) |
