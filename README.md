@@ -10,7 +10,7 @@ Standalone OrangeFox Recovery R12.0 (`fox_12.1`) device tree for the **Infinix N
 - **Release**: [`v2.0-A14-240703V808`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808) (CI Run `47616690007`)
 - **Image**: [`vendor_boot.img`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/download/v2.0-A14-240703V808/vendor_boot.img) (`64 MiB`, `LK_RAMDISK_SIZE`: `51.19 / 64.00 MiB`)
 - **SHA-256**: `d1fb2cdc4536672e7bd245155f14fbb729530b30264eaf3ffa662dbfa104121e`
-- Full OrangeFox ZIP (`v2.0-A14-240703V808`): [`OrangeFox-R12.0_A14-Unofficial-X6833B.zip`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/download/v2.0-A14-240703V808/OrangeFox-R12.0_A14-Unofficial-X6833B.zip)
+- **Flashable ZIP**: [`OrangeFox-R12.0_A14-Unofficial-X6833B.zip`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/download/v2.0-A14-240703V808/OrangeFox-R12.0_A14-Unofficial-X6833B.zip)
 
 ### Android 13 / XOS 13 (`230113V298` — Legacy)
 - **Release**: [`v1.0-A13-230113V298`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/tag/v1.0-A13-230113V298) (for devices still on Android 13 / `5.10.136` vendor firmware)
@@ -37,6 +37,7 @@ Standalone OrangeFox Recovery R12.0 (`fox_12.1`) device tree for the **Infinix N
 ## Flashing Instructions (Unlocked Bootloader)
 
 ```bash
+adb reboot bootloader
 fastboot flash vendor_boot vendor_boot.img
 fastboot reboot recovery
 ```
@@ -50,4 +51,4 @@ fastboot reboot recovery
 - **PitchBlack Recovery (PBRP) A14**: [pbrp_device_infinix_X6833B](https://github.com/Rimsovannara/pbrp_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
 - **SkyHawk Recovery (SHRP-Reborn) A14**: [shrp_device_infinix_X6833B](https://github.com/Rimsovannara/shrp_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
 - **LineageOS 20.0 Recovery A14**: [lineage_recovery_infinix_X6833B](https://github.com/Rimsovannara/lineage_recovery_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
-- **HyperOS 4 China (Android 17) Port**: [hyperos4_port_infinix_X6833B](https://github.com/Rimsovannara/hyperos4_port_infinix_X6833B/releases)
+- **HyperOS 4 China (Android 17) Champion Port (`r8`)**: [GitHub Repo](https://github.com/Rimsovannara/hyperos4_port_infinix_X6833B) · [1-Click Single ZIP (SourceForge)](https://sourceforge.net/projects/hyperos4-infinix-x6833b/files/HyperOS4-OS4.0.4.0.XOJCNXM-X6833B-Experimental-Port-r8.zip/download)
