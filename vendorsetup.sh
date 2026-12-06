@@ -46,7 +46,7 @@ fi
 if [ "$1" = "$FDEVICE" ] || [ "$FOX_BUILD_DEVICE" = "$FDEVICE" ]; then
     export TARGET_DEVICE_ALT="Infinix-X6833B,X6833B"
     export OF_MAINTAINER="Rimsovannara"
-    export FOX_VARIANT="A13"
+    export FOX_VARIANT="A14"
     export FOX_AB_DEVICE=1
     export FOX_VIRTUAL_AB_DEVICE=1
     export FOX_VENDOR_BOOT_RECOVERY=1

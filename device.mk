@@ -90,6 +90,6 @@ PRODUCT_PACKAGES += \
     android.hardware.security.sharedsecret \
     android.system.keystore2
 
-# Patched 230113V298 touch driver module (tran_tp_get_boot_mode -> 0)
+# Patched 240703V680 A14 touch driver module (tran_tp_get_boot_mode -> 0)
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/touch/transsion_touch_patched.ko:recovery/root/lib/modules/transsion_touch.ko

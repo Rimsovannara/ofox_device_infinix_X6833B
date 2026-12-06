@@ -8,7 +8,7 @@
 
 # Maintainer & Variant
 OF_MAINTAINER := Rimsovannara
-FOX_VARIANT := A13
+FOX_VARIANT := A14
 
 # Virtual A/B & vendor_boot recovery
 FOX_AB_DEVICE := 1

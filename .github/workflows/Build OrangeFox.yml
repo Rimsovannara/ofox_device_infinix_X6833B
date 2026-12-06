@@ -18,7 +18,7 @@ on:
       variant:
         description: "FOX_VARIANT tag"
         required: false
-        default: "A13"
+        default: "A14"
         type: string
 
 concurrency:
@@ -35,7 +35,7 @@ jobs:
       DEVICE_PATH: device/infinix/X6833B
       MANIFEST_DIR: /home/runner/fox_12.1
       FOX_BUILD_TYPE: ${{ inputs.build_type || 'Unofficial' }}
-      FOX_VARIANT: ${{ inputs.variant || 'A13' }}
+      FOX_VARIANT: ${{ inputs.variant || 'A14' }}
       OF_MAINTAINER: Rimsovannara
       ALLOW_MISSING_DEPENDENCIES: "true"
 
