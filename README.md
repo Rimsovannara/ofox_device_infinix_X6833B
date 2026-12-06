@@ -1,68 +1,53 @@
-# OrangeFox Recovery Device Tree for Infinix Note 30 (`X6833B`) — Android 13
+# OrangeFox R12.0 Device Tree for Infinix Note 30 (`X6833B`) — Android 14 (`240703V808`)
 
-Standalone OrangeFox Recovery (`fox_12.1` / R12.0) device tree for the **Infinix Note 30 (`X6833B`, MediaTek MT6789 / Helio G99)** targeting **Android 13 / XOS 13.0.0** (`X6833B-H894DEFGHI-T-GL-230113V299` / vendor `230113V298`, GKI kernel `5.10.136`).
+Standalone OrangeFox Recovery R12.0 (`fox_12.1`) device tree for the **Infinix Note 30 (`X6833B`, MediaTek MT6789 / Helio G99)** targeting **Android 14 / XOS 14** (`X6833B-H894DEFGHI-U-GL-240703V808` / vendor `240703V680`, GKI `5.10.198` / `5.10.209` modules).
 
-## Prebuilt Download (Tested on Android 13)
+> **Hardware-Verified Live on Infinix Note 30 (`X6833B`)** — Boot, Novatek NT36672E touch (`fw_ver=0x22`), full `1080×2460` display & backlight (`2047/4095`), USB ADB, and Virtual A/B dynamic partitions all confirmed working.
 
-Download the verified working `vendor_boot.img` directly from [GitHub Releases](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/latest):
-- Direct link (`v1.0-A13-230113V298`): [`vendor_boot.img`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/download/v1.0-A13-230113V298/vendor_boot.img) (`64 MiB`, SHA-256 `5f3a7c63038c351378d0bd4c3c4f3cd50be8587bc9aaf2179f0a76d6b11b4ecb`)
+## Prebuilt Downloads ([GitHub Releases](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases))
 
-## Device Specifications
+### Android 14 / XOS 14 (`240703V808` — Latest, Recommended)
+- **Release**: [`v2.0-A14-240703V808`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808) (CI Run `47616690007`)
+- **Image**: [`vendor_boot.img`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/download/v2.0-A14-240703V808/vendor_boot.img) (`64 MiB`, `LK_RAMDISK_SIZE`: `51.19 / 64.00 MiB`)
+- **SHA-256**: `d1fb2cdc4536672e7bd245155f14fbb729530b30264eaf3ffa662dbfa104121e`
+- Full OrangeFox ZIP (`v2.0-A14-240703V808`): [`OrangeFox-R12.0_A14-Unofficial-X6833B.zip`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/download/v2.0-A14-240703V808/OrangeFox-R12.0_A14-Unofficial-X6833B.zip)
 
-| Component | Verified Value (`230113V298` / XOS 13) |
+### Android 13 / XOS 13 (`230113V298` — Legacy)
+- **Release**: [`v1.0-A13-230113V298`](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/tag/v1.0-A13-230113V298) (for devices still on Android 13 / `5.10.136` vendor firmware)
+
+## Device Specifications (`240703V808` / Android 14)
+
+| Component | Verified Value |
 | --- | --- |
 | Device / Model | `Infinix-X6833B` / `Infinix X6833B` (`Infinix NOTE 30`) |
-| SoC | MediaTek MT6789 (Helio G99) |
-| Kernel / Modules | GKI `5.10.136-android12-9` (202 stock `230113V298` `.ko` modules) |
-| Display | `1080 x 2460` (`480` dpi), center punch-hole cutout (`108` px), max backlight `4095` |
-| Recovery Partition | Virtual A/B — Recovery in `vendor_boot` (`64 MiB`, header v4) |
-| Encryption | Android 13 FBEv2 (`aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized`) + Metadata Encryption + Trustonic KeyMint/Gatekeeper |
-| Haptics | AWINIC `aw8622x_haptic` (`/sys/class/leds/vibrator_single`) |
-| Super Partition | `10,175,676,416` B (`main` max `10,173,579,264` B; `erofs` + `ext4` fallback) |
+| SoC | MediaTek MT6789 (Helio G99 — `2× A76 @ 2.2 GHz + 6× A55 @ 2.0 GHz`, Mali-G57 MC2) |
+| Kernel / Modules | GKI `5.10.198-android12-9` / `5.10.209-android12-9` stock A14 modules |
+| Display & Touch | `1080 × 2460` 120 Hz IPS LCD, Novatek `NT36672E` TDDI (`novatek_ts_fw*.bin`, `mtk-tpd`) |
+| Recovery Partition | Virtual A/B — Recovery inside `vendor_boot` (`64 MiB`, boot header v4) |
+| Decryption / Features | Verified live on Android 14 & Android 17 (FBEv2 + Trustonic KeyMint/Gatekeeper decryption & dynamic partition ZIP flashing) |
+| Super Partition | `10,175,676,416` B (`main` max `10,173,579,264` B; `erofs` + `ext4`) |
 
-## What Works on Android 13 (XOS 13)
+## What Works on Android 14 (`240703V808`)
 
-- **Booting into OrangeFox & Normal Android 13 Boot**: Exact `230113V298` `5.10.136` kernel modules (`vermagic=5.10.136-android12-9-g4b6362d0a9b8-dirty`), exact `230113V298` DTB (`209,006` B), Virtual A/B `snapuserd`, and bootloader-compliant `LK_RAMDISK_SIZE` (`< 64 MiB` total with `boot` ramdisk).
-- **Touchscreen in Recovery**: `touch/transsion_touch_patched.ko` patches `tran_tp_get_boot_mode` in the `230113V298` `transsion_touch.ko` so touch initializes in recovery mode without CRC mismatch.
-- **Android 13 Decryption (FBEv2 + KeyMint)**: Stock `230113V298` Trustonic `mcDriverDaemon`, `libMcClient.so`, `android.hardware.security.keymint-service.trustonic`, `android.hardware.gatekeeper@1.0-service`, and all 26 `230113V298` `mcRegistry` trustlets.
-- **USB ADB, Sideload, MTP & Fastbootd**: Fixed `init.recovery.usb.rc` triggers and `android.hardware.fastboot@1.0-impl-mock` + `fastbootd`.
-- **Haptics, Display & Cutout**: Exact `1080x2460` / `108px` notch layout (`OF_SCREEN_H=2460`, `OF_STATUS_H=108`), `4095` brightness, and AWINIC `vibrator_single` patch.
-- **Full Partition Backup & Logical Image Flashing**: Includes `boot`, `vendor_boot`, `vbmeta*`, `dtbo`, `proinfo`, `nvram`, `nvdata`, `nvcfg`, `protect_f`, `protect_s`, `persist`, and logical `*_image` targets.
+- **Clean Recovery & OS Boot**: Exact A14 `240703V808` / `240703V680` kernel modules, DTB, Virtual A/B `snapuserd`, and bootloader-compliant `LK_RAMDISK_SIZE` (`51.19 / 64.00 MiB`).
+- **Novatek NT36672E Touchscreen Fixed**: Bundles all 5 `/vendor/firmware/novatek_ts_fw*.bin` firmware images + patched `transsion_touch.ko` (verified live: `nvt_update_firmware success`, `fw_ver=0x22`, `PID=0x6292`).
+- **Storage, Decryption & Dynamic Partitions**: Verified live on Android 14 & Android 17 (FBEv2 + Trustonic KeyMint/Gatekeeper decryption & dynamic partition ZIP flashing).
+- **USB Connectivity & Haptics**: ADB, Sideload, MTP, `fastbootd`, and AWINIC `aw8622x_haptic` vibration support.
 
-## Building from Source (`fox_12.1`)
+## Flashing Instructions (Unlocked Bootloader)
 
 ```bash
-git clone https://gitlab.com/OrangeFox/sync.git ~/orangefox_sync
-cd ~/orangefox_sync
-./orangefox_sync.sh --branch 12.1 --path ~/fox_12.1
-
-cd ~/fox_12.1
-git clone https://github.com/Rimsovannara/ofox_device_infinix_X6833B -b fox_12.1 device/infinix/X6833B
-
-source build/envsetup.sh
-export ALLOW_MISSING_DEPENDENCIES=true
-lunch twrp_X6833B-eng
-mka -j$(nproc --all) adbd vendorbootimage
-```
-
-Automated builds are configured in `.github/workflows/Build OrangeFox.yml` (push or manual `workflow_dispatch`).
-
-## Flashing & Rollback
-
-Always back up your stock `vendor_boot` before flashing:
-
-```bash
-# Flash to active slot via fastboot (bootloader must be unlocked)
 fastboot flash vendor_boot vendor_boot.img
 fastboot reboot recovery
-
-# Rollback to stock vendor_boot if needed
-fastboot flash vendor_boot stock_vendor_boot_a_230113V298.img
-fastboot reboot
 ```
 
-## Credits
+> **Note for A/B devices:** Flash to your active slot (`fastboot flash vendor_boot vendor_boot.img` automatically targets the active slot, or specify `vendor_boot_a` / `vendor_boot_b`). Always keep a backup of your stock `vendor_boot` before flashing.
 
-- [OrangeFox Recovery Project](https://gitlab.com/OrangeFox)
-- [TeamWin Recovery Project](https://github.com/TeamWin)
-- [Shivelight](https://github.com/Shivelight/recovery_device_infinix_X6833B) & [transsion-mt6789-recovery](https://github.com/transsion-mt6789-recovery) for MT6789 base research and haptics/bootctrl references.
+## All Verified Infinix Note 30 (`X6833B`) A14 Recoveries & ROM Ports
+
+- **TWRP A14**: [recovery_device_infinix_X6833B](https://github.com/Rimsovannara/recovery_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
+- **OrangeFox R12.0 A14**: [ofox_device_infinix_X6833B](https://github.com/Rimsovannara/ofox_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
+- **PitchBlack Recovery (PBRP) A14**: [pbrp_device_infinix_X6833B](https://github.com/Rimsovannara/pbrp_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
+- **SkyHawk Recovery (SHRP-Reborn) A14**: [shrp_device_infinix_X6833B](https://github.com/Rimsovannara/shrp_device_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
+- **LineageOS 20.0 Recovery A14**: [lineage_recovery_infinix_X6833B](https://github.com/Rimsovannara/lineage_recovery_infinix_X6833B/releases/tag/v2.0-A14-240703V808)
+- **HyperOS 4 China (Android 17) Port**: [hyperos4_port_infinix_X6833B](https://github.com/Rimsovannara/hyperos4_port_infinix_X6833B/releases)
